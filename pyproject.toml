@@ -1,0 +1,54 @@
+[project]
+name = "spectra"
+version = "0.2.0"
+description = "On-prem vision compliance API for regulated industries (pharma, manufacturing). Headless FastAPI service consumed by the spectra-web Next.js frontend."
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+
+# Pinned to versions that ship working SAM 3 + Gemma 4 vision wheels on Apple Silicon
+# as of April 2026. transformers must come from git for SAM 3 (Sam3Processor / Sam3Model).
+dependencies = [
+    # ML stack
+    "mlx-vlm>=0.4.4",
+    "torch>=2.5.0",
+    "torchvision>=0.20.0",
+    # SAM 3 lives on transformers main; the next stable PyPI release will include it.
+    "transformers @ git+https://github.com/huggingface/transformers.git",
+    "accelerate>=1.0.0",
+    # Core
+    "pydantic>=2.9.0",
+    "pydantic-ai>=0.0.20",
+    "opencv-python>=4.10.0",
+    "pillow>=10.4.0",
+    "numpy>=1.26.0,<2.3.0",
+    "huggingface-hub>=0.26.0",
+    "tqdm>=4.66.0",
+    # API stack — replaces gradio in v0.2
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "python-multipart>=0.0.12",   # FastAPI file uploads
+    "sse-starlette>=2.1.0",       # SSE helpers (we hand-write but the helpers are nice)
+    "python-dotenv>=1.0.1",       # .env autoload for LOGFIRE_TOKEN fallback
+    # Observability — env-gated, no-op without credentials
+    "logfire[fastapi,system-metrics]>=2.0.0",
+]
+
+[project.scripts]
+spectra-server = "spectra.server:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.metadata]
+# transformers is pulled from git to get the SAM 3.1 classes (Sam3Processor,
+# Sam3VideoModel) before the next stable PyPI release ships them. Hatchling
+# blocks direct URL refs in project.dependencies unless we opt in here.
+allow-direct-references = true
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/spectra"]
+
+[tool.uv]
+# Make `uv sync` install the local package in editable mode automatically.
+package = true
