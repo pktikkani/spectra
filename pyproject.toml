@@ -26,7 +26,7 @@ dependencies = [
     # API stack — replaces gradio in v0.2
     "fastapi>=0.115.0",
     "uvicorn[standard]>=0.32.0",
-    "python-multipart>=0.0.12",   # FastAPI file uploads
+    "python-multipart>=0.0.31",   # FastAPI file uploads
     "sse-starlette>=2.1.0",       # SSE helpers (we hand-write but the helpers are nice)
     "python-dotenv>=1.0.1",       # .env autoload for LOGFIRE_TOKEN fallback
     # Observability — env-gated, no-op without credentials
